@@ -4,35 +4,55 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import { CartProvider } from "./contexts/CartContext";
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import CartDrawer from "./components/CartDrawer";
+import WhatsAppButton from "./components/WhatsAppButton";
 import Home from "./pages/Home";
+import Cardapio from "./pages/Cardapio";
+import Checkout from "./pages/Checkout";
+import MeusPedidos from "./pages/MeusPedidos";
+import Admin from "./pages/Admin";
 
 function Router() {
-  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
+      <Route path="/" component={Home} />
+      <Route path="/cardapio" component={Cardapio} />
+      <Route path="/checkout" component={Checkout} />
+      <Route path="/meus-pedidos" component={MeusPedidos} />
+      <Route path="/admin" component={Admin} />
+      <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
   );
 }
 
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
+function Layout() {
+  return (
+    <CartProvider>
+      <div className="flex flex-col min-h-screen">
+        <Navbar />
+        <main className="flex-1">
+          <Router />
+        </main>
+        <Footer />
+        {/* Componentes globais flutuantes */}
+        <CartDrawer />
+        <WhatsAppButton />
+      </div>
+    </CartProvider>
+  );
+}
 
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
+      <ThemeProvider defaultTheme="light">
         <TooltipProvider>
-          <Toaster />
-          <Router />
+          <Toaster richColors position="top-right" />
+          <Layout />
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>
